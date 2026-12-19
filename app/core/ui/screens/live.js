@@ -1,13 +1,13 @@
 /* Plan together, live (Nov 2026): sign in once, start or join a shared trip, and see everyone's changes.
    Uses syncService for everything outside the phone and models/sync.js for what is shared. */
-import { EDITION } from '../../../edition.config.js?v=202611200940';
-import { S, save, placeById } from '../state.js?v=202611200940';
-import { esc, ic, toast, $ } from '../dom.js?v=202611200940';
-import { syncService, normCode } from '../../services/sync-service.js?v=202611200940';
-import { tripService } from '../../services/trip-service.js?v=202611200940';
-import { shareService } from '../../services/share-service.js?v=202611200940';
-import { mineSchedule } from './mine.js?v=202611200940';
-import { diffForPush, applyRemote, changeLine, entryId } from '../../models/sync.js?v=202611200940';
+import { EDITION } from '../../../edition.config.js?v=202612191456';
+import { S, save, placeById } from '../state.js?v=202612191456';
+import { esc, ic, toast, $ } from '../dom.js?v=202612191456';
+import { syncService, normCode } from '../../services/sync-service.js?v=202612191456';
+import { tripService } from '../../services/trip-service.js?v=202612191456';
+import { shareService } from '../../services/share-service.js?v=202612191456';
+import { mineSchedule } from './mine.js?v=202612191456';
+import { diffForPush, applyRemote, changeLine, entryId } from '../../models/sync.js?v=202612191456';
 
 const INVITE_KEY = 'wanderings-live-invite';
 export const LV = { on: false, user: null, mode: 'link', msg: '', busy: false, picking: null, members: 0 };
@@ -118,6 +118,9 @@ export function pickMe(id) {
     const me = [...all.values()].find(e => e.kind === 'person' && e.data && e.data.id === id);
     S.trip.me_id = id;
     if (me && !S.trip.traveler_name) S.trip.traveler_name = me.data.name || '';
+    /* Keep the dates already entered for me. Without this, a phone with no dates sends the whole group's span as mine. */
+    const own = (S.trip.stays || []).some(s => s.start) || (S.trip.dates && S.trip.dates.start);
+    if (me && me.data.arrive && !own) S.trip.dates = { start: me.data.arrive, end: me.data.leave || me.data.arrive };
   }
   $('#driver').hidden = true;
   applyRemote(S.trip, all);
