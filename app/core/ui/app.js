@@ -1,37 +1,38 @@
 /* Wanderings app shell: boot, tabs, taps and form binding. All outside access goes through services. */
-import { CONFIG } from '../config/default-config.js?v=202611200940';
-import { S, P, save, copyOf, myLang, curCityId, cityIds, cityName, placeById, isPlanner, isWanderer, runMounts, runCleanups, today } from './state.js?v=202611200940';
-import { $, $$, esc, ic, toast } from './dom.js?v=202611200940';
-import { staysEditor, STAYQ } from './components.js?v=202611200940';
-import { geocodeService } from '../services/geocode-service.js?v=202611200940';
-import { nearestHood } from '../models/schema.js?v=202611200940';
-import { cityOf } from './state.js?v=202611200940';
-import { contentService } from '../services/content-service.js?v=202611200940';
-import { tripService } from '../services/trip-service.js?v=202611200940';
-import { storageService } from '../services/storage-service.js?v=202611200940';
-import { shareService } from '../services/share-service.js?v=202611200940';
-import { speechService } from '../services/speech-service.js?v=202611200940';
-import { currencyService } from '../services/currency-service.js?v=202611200940';
-import { validDay, newStay, syncLegs, setStatus, statusOf, setBooked, isBooked, addToDay, removeFromPlan, moveItem, planOf, tripDays, sortedStays } from '../models/schema.js?v=202611200940';
-import { renderToday, showSlide, startSlides, stopSlides } from './screens/today.js?v=202611200940';
-import { renderPlaces, defaultView, addCustomPlace } from './screens/places.js?v=202611200940';
-import { renderPlan, openSched, openAddSheet, closeSheet, setSheetDay, sheetDay, openAddStop, pickSheetWho, pickSchedWho, sheetWhoSel, schedWhoSel } from './screens/plan.js?v=202611200940';
-import { addPerson, removePerson, refreshPeople, shareGroup, checkJoin, cancelJoin, applyJoin } from './screens/together.js?v=202611200940';
-import { mineStart, mineMake, mineUse, mineOff, mineCopy } from './screens/mine.js?v=202611200940';
-import { liveStart, shareFromPlan as liveShareFromPlan, customCode as liveCustom, editCode as liveEditCode, closeCode as liveCloseCode, joinWithCode as liveJoin, sendLink as liveSendLink, signInPassword as livePw, toggleMode as liveMode, startTrip as liveStartTrip, invite as liveInvite, leave as liveLeave, signOutLive, pickMe as livePick, isLive, LV } from './screens/live.js?v=202611200940';
-import { openSpot, recenter, refreshWanderer, wanderPos } from './screens/wanderer.js?v=202611200940';
-import { renderPhrases, say, showDriver, setQuery } from './screens/phrases.js?v=202611200940';
-import { renderJournal, J, saveEntry, deletePhoto, backupText, summaryText, consentMany, consentOne, allPhotoIds, sharePhotos, openViewer } from './screens/journal.js?v=202611200940';
-import { showFeedback, renderEssentials, renderGuideHome, renderGuideBits, guideSubFor, showFare, updateConv, loadRate } from './screens/essentials.js?v=202611200940';
-import { renderWelcome, W, STEP_COUNT } from './screens/welcome.js?v=202611200940';
-import { downloadPack, downloadAll, removePack, autoSaveMaps } from './screens/offline.js?v=202611200940';
-import { openImport, importFind, importFile, importBack, importSave, openEditor, editorSave, editorDelete, changeKind } from './screens/bookings.js?v=202611200940';
-import { showEmergency, sharePlan, meetForm, meetSave, meetShare } from './screens/safety.js?v=202611200940';
-import { openAsk, closeAsk, askInput, askSet } from './screens/ask.js?v=202611200940';
-import { applyTheme, clean, onWideChange } from './theme.js?v=202611200940';
-import { openCover } from './screens/today.js?v=202611200940';
-import { togglePartyKids, togglePartyEasy, toggleFood, addOccasion, removeOccasion, refreshOccasions, showServerCard, driverForm, driverSave, driverDelete } from './screens/group.js?v=202611200940';
-import { stayHere, curCity } from './state.js?v=202611200940';
+import { CONFIG } from '../config/default-config.js?v=202612191456';
+import { S, P, save, copyOf, myLang, curCityId, cityIds, cityName, placeById, isPlanner, isWanderer, runMounts, runCleanups, today } from './state.js?v=202612191456';
+import { $, $$, esc, ic, toast } from './dom.js?v=202612191456';
+import { staysEditor, STAYQ } from './components.js?v=202612191456';
+import { geocodeService } from '../services/geocode-service.js?v=202612191456';
+import { nearestHood } from '../models/schema.js?v=202612191456';
+import { cityOf } from './state.js?v=202612191456';
+import { contentService } from '../services/content-service.js?v=202612191456';
+import { tripService } from '../services/trip-service.js?v=202612191456';
+import { storageService } from '../services/storage-service.js?v=202612191456';
+import { shareService } from '../services/share-service.js?v=202612191456';
+import { speechService } from '../services/speech-service.js?v=202612191456';
+import { currencyService } from '../services/currency-service.js?v=202612191456';
+import { validDay, newStay, syncLegs, setStatus, statusOf, setBooked, isBooked, addToDay, removeFromPlan, moveItem, planOf, tripDays, sortedStays } from '../models/schema.js?v=202612191456';
+import { renderToday, showSlide, startSlides, stopSlides } from './screens/today.js?v=202612191456';
+import { renderPlaces, defaultView, addCustomPlace } from './screens/places.js?v=202612191456';
+import { toggleEveryoneWho, setEveryoneWho, setEveryoneTime, keepTimesOpen } from './screens/everyone.js?v=202612191456';
+import { renderPlan, openSched, openAddSheet, closeSheet, setSheetDay, sheetDay, openAddStop, pickSheetWho, pickSchedWho, sheetWhoSel, schedWhoSel } from './screens/plan.js?v=202612191456';
+import { addPerson, removePerson, refreshPeople, shareGroup, checkJoin, cancelJoin, applyJoin } from './screens/together.js?v=202612191456';
+import { mineStart, mineMake, mineUse, mineOff, mineCopy } from './screens/mine.js?v=202612191456';
+import { liveStart, shareFromPlan as liveShareFromPlan, customCode as liveCustom, editCode as liveEditCode, closeCode as liveCloseCode, joinWithCode as liveJoin, sendLink as liveSendLink, signInPassword as livePw, toggleMode as liveMode, startTrip as liveStartTrip, invite as liveInvite, leave as liveLeave, signOutLive, pickMe as livePick, isLive, LV } from './screens/live.js?v=202612191456';
+import { openSpot, recenter, refreshWanderer, wanderPos } from './screens/wanderer.js?v=202612191456';
+import { renderPhrases, say, showDriver, setQuery } from './screens/phrases.js?v=202612191456';
+import { renderJournal, J, saveEntry, deletePhoto, backupText, summaryText, consentMany, consentOne, allPhotoIds, sharePhotos, openViewer } from './screens/journal.js?v=202612191456';
+import { showFeedback, renderEssentials, renderGuideHome, renderGuideBits, guideSubFor, showFare, updateConv, loadRate } from './screens/essentials.js?v=202612191456';
+import { renderWelcome, W, STEP_COUNT } from './screens/welcome.js?v=202612191456';
+import { downloadPack, downloadAll, removePack, autoSaveMaps } from './screens/offline.js?v=202612191456';
+import { openImport, importFind, importFile, importBack, importSave, openEditor, editorSave, editorDelete, changeKind } from './screens/bookings.js?v=202612191456';
+import { showEmergency, sharePlan, meetForm, meetSave, meetShare } from './screens/safety.js?v=202612191456';
+import { openAsk, closeAsk, askInput, askSet } from './screens/ask.js?v=202612191456';
+import { applyTheme, clean, onWideChange } from './theme.js?v=202612191456';
+import { openCover } from './screens/today.js?v=202612191456';
+import { togglePartyKids, togglePartyEasy, toggleFood, addOccasion, removeOccasion, refreshOccasions, showServerCard, driverForm, driverSave, driverDelete } from './screens/group.js?v=202612191456';
+import { stayHere, curCity } from './state.js?v=202612191456';
 
 /* Five tabs (Nov 2026): Today, Plan, Explore, Guide, Trip. Guide and Trip open short sub-pages (P().sub):
    Guide: phrases, around, money, knowhow, maps. Trip: journal. Each renders into its own section. */
@@ -182,8 +183,12 @@ const A = {
   addstop: el => openAddStop(el.dataset.day),
   addstopsave: el => { addToDay(S.trip, $('#asWhat').value, el.dataset.day, $('#asTime').value || ''); save(); toast('Added'); rerender(); },
   addstopcancel: () => { const b = document.querySelector('[data-addstopform]'); if (b) { b.hidden = true; b.innerHTML = ''; } },
-  pday: el => { P().pday = el.dataset.v; save(); render('places', true); },
-  pmode: el => { P().pmode = el.dataset.v; save(); render('places', true); },
+  pday: el => { P().pday = el.dataset.v; save(); rerender(); },   // Plan is its own tab: redraw it, not Explore
+  pmode: el => { P().pmode = el.dataset.v; save(); rerender(); },
+  pscope: el => { P().pscope = el.dataset.v; save(); rerender(); },
+  evchange: el => { toggleEveryoneWho(el.dataset.id); rerender(); },
+  evwho: el => { setEveryoneWho(el.closest('[data-item]').dataset.item, el.dataset.k); save(); rerender(); },
+  evtimes: () => keepTimesOpen(),
   pfilter: el => { P().pfilter = el.dataset.v; save(); render('places', true); },
   addplace: () => { if (addCustomPlace()) rerender(); },
   ptab: el => { P().ptab = el.dataset.v; setQuery(''); save(); render('phrases', true); },
@@ -330,6 +335,7 @@ document.addEventListener('focusout', e => {
 });
 document.addEventListener('change', async e => {
   if (badYear(e.target)) return;                                    // still typing the year
+  if (e.target.dataset && e.target.dataset.evtime) { setEveryoneTime(e.target); save(); return; }   // no redraw while typing a time
   /* The stay's address box: typed by hand counts as the address (no redraw, so a tap on Find still works). */
   if (e.target.dataset && e.target.dataset.stayq != null) { const s = S.trip.stays[+e.target.dataset.stayq]; if (s && e.target.value.trim() !== (s.address || '')) { s.address = e.target.value.trim(); s.lat = null; s.lng = null; save(); } return; }
   const el = e.target;

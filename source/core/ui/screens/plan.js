@@ -15,6 +15,7 @@ import { currencyService } from '../../services/currency-service.js';
 import { showStatus } from './offline.js';
 import { whoChips, whoLine, dayPeople, shareButton, groupNote, toggleWho } from './together.js';
 import { isGroup, whoSaved } from '../../models/schema.js';
+import { everyoneView } from './everyone.js';
 
 const dayCity = d => { const s = stayOn(S.trip, d); return s ? s.city_id : ''; };
 
@@ -164,6 +165,9 @@ export function renderPlan(seg) {
   const head = masthead() + `<div class="greet"><h1>Day by day.</h1>${days.length ? '' : '<p class="lede">Give things a day, and a time if you like. Everything can move.</p>'}</div>${seg}${days.length ? shareBtn : ''}`;
   if (!days.length) return head + `<div class="block" style="padding-top:14px"><p class="serif" style="font-size:18px;margin:0">When is your trip?</p><p class="small muted">Add your dates to lay out your days. No need to have a place to stay yet.</p><div class="fields"><label class="f">Trip starts<input type="date" data-bind="dates.start" value="${esc((S.trip.dates || {}).start || '')}"></label><label class="f">Trip ends<input type="date" data-bind="dates.end" value="${esc((S.trip.dates || {}).end || '')}"></label></div><button class="btn line sm" data-act="go" data-tab="places" style="align-self:flex-start">Browse places to save</button></div>`;
   if (!P().pday || !days.includes(P().pday)) P().pday = days.includes(today()) ? today() : days[0];
+  /* Group planning (Dec 2026): trips with other people get a second view of the whole group. */
+  const scope = isGroup(S.trip) ? `<div class="seg2" role="group" aria-label="Whose plan" style="margin-top:12px"><button data-act="pscope" data-v="day" aria-pressed="${P().pscope !== 'all'}">Day plan</button><button data-act="pscope" data-v="all" aria-pressed="${P().pscope === 'all'}">Everyone</button></div>` : '';
+  if (scope && P().pscope === 'all') return head + scope + everyoneView(days, P().pday);
   const day = P().pday, di = days.indexOf(day), items = itemsOn(S.trip, day), city = dayCity(day);
   const multi = S.C.edition.city_ids.length > 1;   /* single-city trips: no city under every day */
   const strip = `<div class="daystrip" role="group" aria-label="Trip days">${days.map(d => { const n = itemsOn(S.trip, d).length + bookingsOn(S.trip, d).length, dt = new Date(d + 'T00:00:00'), dc = dayCity(d); return `<button class="day" data-act="pday" data-v="${d}" aria-pressed="${d === day}" aria-label="${esc(fmtDay(d))}${dc ? ', ' + esc(cityName(dc)) : ''}, ${n} planned"><span class="dw">${dt.toLocaleDateString('en-US', { weekday: 'short' })}</span><span class="dn">${dt.getDate()}</span><span class="dc">${esc(dc && multi ? cityName(dc) : '')}</span><span class="dots">${'<i></i>'.repeat(Math.min(n, 4))}</span></button>`; }).join('')}</div>`;
@@ -174,9 +178,9 @@ export function renderPlan(seg) {
   const dayHead = `<div class="block" style="padding-top:22px;gap:4px"><div class="head"><h2>${esc(new Date(day + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }))}</h2><span class="label">Day ${di + 1}${city ? ' · ' + esc(cityName(city)) : ''}</span></div>
     <div style="font-family:var(--mono);font-size:11.5px;color:var(--muted)">${items.length ? plural(items.length, 'stop') : 'Open day'}</div>${travel}${dayPeople(day)}</div>`;
   const share = isGroup(S.trip) && !S.trip.live ? `<div class="block" style="padding-top:8px;gap:6px">${shareButton()}${groupNote()}</div>` : '';
-  if (wide()) return head + checksBlock() + share + strip + `<div class="plan-split"><div class="plan-list">${dayHead}${timelineView(day, items, true)}${trayBlock()}</div><aside class="plan-mapcol" aria-label="Map of ${esc(fmtDay(day))}">${mapPane(day, items)}</aside></div>`;
+  if (wide()) return head + scope + checksBlock() + share + strip + `<div class="plan-split"><div class="plan-list">${dayHead}${timelineView(day, items, true)}${trayBlock()}</div><aside class="plan-mapcol" aria-label="Map of ${esc(fmtDay(day))}">${mapPane(day, items)}</aside></div>`;
   const body = P().pmode === 'map' ? dayBookings(day) + mapView(day, items) : timelineView(day, items, true);
-  return head + checksBlock() + share + strip + toggle + dayHead + body + trayBlock();
+  return head + scope + checksBlock() + share + strip + toggle + dayHead + body + trayBlock();
 }
 
 /* ---------- schedule form and add-to-a-day sheet ---------- */

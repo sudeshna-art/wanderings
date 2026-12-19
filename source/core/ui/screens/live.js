@@ -118,6 +118,9 @@ export function pickMe(id) {
     const me = [...all.values()].find(e => e.kind === 'person' && e.data && e.data.id === id);
     S.trip.me_id = id;
     if (me && !S.trip.traveler_name) S.trip.traveler_name = me.data.name || '';
+    /* Keep the dates already entered for me. Without this, a phone with no dates sends the whole group's span as mine. */
+    const own = (S.trip.stays || []).some(s => s.start) || (S.trip.dates && S.trip.dates.start);
+    if (me && me.data.arrive && !own) S.trip.dates = { start: me.data.arrive, end: me.data.leave || me.data.arrive };
   }
   $('#driver').hidden = true;
   applyRemote(S.trip, all);

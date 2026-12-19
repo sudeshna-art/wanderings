@@ -7,18 +7,20 @@
    private plan items and private bookings. The journal can follow its owner to other devices with a
    personal code (models/mine.js). */
 
+import { pickTimes } from './schema.js?v=202612191456';
+
 const clone = x => JSON.parse(JSON.stringify(x));
 const hash = x => JSON.stringify(x);
 export const entryId = (kind, key) => `${kind}_${String(key).replace(/[^A-Za-z0-9_-]/g, '-')}`;
 
 function personOf(trip, p) {
-  return { id: p.id, name: p.name || '', arrive: p.arrive || '', leave: p.leave || '', hood: p.hood || '', address: p.address || '' };
+  return Object.assign({ id: p.id, name: p.name || '', arrive: p.arrive || '', leave: p.leave || '', hood: p.hood || '', address: p.address || '' }, pickTimes(p));
 }
 function meAsPerson(trip) {
   const st = (trip.stays || []).filter(s => s.start).sort((a, b) => a.start.localeCompare(b.start));
   const first = st[0] || {}, last = st[st.length - 1] || {};
   const d = trip.dates || {};   /* no dated stay yet: the trip dates stand in (Nov 2026) */
-  return { id: trip.me_id, name: trip.traveler_name || '', arrive: first.start || d.start || '', leave: last.end || first.end || d.end || '', hood: first.neighborhood_id || '', address: first.address || '' };
+  return Object.assign({ id: trip.me_id, name: trip.traveler_name || '', arrive: first.start || d.start || '', leave: last.end || first.end || d.end || '', hood: first.neighborhood_id || '', address: first.address || '' }, pickTimes(trip.my_times));
 }
 function bookingForGroup(b) {
   const d = clone(b); delete d.ref; delete d.note; delete d.share; delete d.shared; delete d.by; delete d.source; return d;
@@ -59,7 +61,14 @@ export function applyRemote(trip, remote) {
   const plan = [], people = [], books = new Map(), gsaved = [];
   remote.forEach(e => {
     if (e.kind === 'plan' && e.data && e.data.item_id) plan.push(clone(e.data));
-    else if (e.kind === 'person' && e.data && e.data.id && e.data.id !== trip.me_id) people.push(clone(e.data));
+    else if (e.kind === 'person' && e.data && e.data.id && e.data.id !== trip.me_id) {
+      /* A phone on an older version sends people without times. Keep the ones this phone has; they go back out. */
+      const had = (trip.people || []).find(p => p.id === e.data.id);
+      people.push(Object.assign(pickTimes(had), clone(e.data)));
+    } else if (e.kind === 'person' && e.data && e.data.id === trip.me_id) {
+      const t = pickTimes(e.data);   /* someone else may have filled in my times */
+      if (Object.keys(t).length) trip.my_times = Object.assign({}, trip.my_times, t);
+    }
     else if (e.kind === 'booking' && e.data && e.data.id) books.set(e.data.id, e);
     else if (e.kind === 'saved' && e.data && e.data.place_id && e.data.person !== trip.me_id) gsaved.push({ place_id: e.data.place_id, person: e.data.person, by: e.by_name || '' });
   });

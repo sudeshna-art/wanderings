@@ -15,6 +15,7 @@ import { currencyService } from '../services/currency-service.js';
 import { validDay, newStay, syncLegs, setStatus, statusOf, setBooked, isBooked, addToDay, removeFromPlan, moveItem, planOf, tripDays, sortedStays } from '../models/schema.js';
 import { renderToday, showSlide, startSlides, stopSlides } from './screens/today.js';
 import { renderPlaces, defaultView, addCustomPlace } from './screens/places.js';
+import { toggleEveryoneWho, setEveryoneWho, setEveryoneTime, keepTimesOpen } from './screens/everyone.js';
 import { renderPlan, openSched, openAddSheet, closeSheet, setSheetDay, sheetDay, openAddStop, pickSheetWho, pickSchedWho, sheetWhoSel, schedWhoSel } from './screens/plan.js';
 import { addPerson, removePerson, refreshPeople, shareGroup, checkJoin, cancelJoin, applyJoin } from './screens/together.js';
 import { mineStart, mineMake, mineUse, mineOff, mineCopy } from './screens/mine.js';
@@ -182,8 +183,12 @@ const A = {
   addstop: el => openAddStop(el.dataset.day),
   addstopsave: el => { addToDay(S.trip, $('#asWhat').value, el.dataset.day, $('#asTime').value || ''); save(); toast('Added'); rerender(); },
   addstopcancel: () => { const b = document.querySelector('[data-addstopform]'); if (b) { b.hidden = true; b.innerHTML = ''; } },
-  pday: el => { P().pday = el.dataset.v; save(); render('places', true); },
-  pmode: el => { P().pmode = el.dataset.v; save(); render('places', true); },
+  pday: el => { P().pday = el.dataset.v; save(); rerender(); },   // Plan is its own tab: redraw it, not Explore
+  pmode: el => { P().pmode = el.dataset.v; save(); rerender(); },
+  pscope: el => { P().pscope = el.dataset.v; save(); rerender(); },
+  evchange: el => { toggleEveryoneWho(el.dataset.id); rerender(); },
+  evwho: el => { setEveryoneWho(el.closest('[data-item]').dataset.item, el.dataset.k); save(); rerender(); },
+  evtimes: () => keepTimesOpen(),
   pfilter: el => { P().pfilter = el.dataset.v; save(); render('places', true); },
   addplace: () => { if (addCustomPlace()) rerender(); },
   ptab: el => { P().ptab = el.dataset.v; setQuery(''); save(); render('phrases', true); },
@@ -330,6 +335,7 @@ document.addEventListener('focusout', e => {
 });
 document.addEventListener('change', async e => {
   if (badYear(e.target)) return;                                    // still typing the year
+  if (e.target.dataset && e.target.dataset.evtime) { setEveryoneTime(e.target); save(); return; }   // no redraw while typing a time
   /* The stay's address box: typed by hand counts as the address (no redraw, so a tap on Find still works). */
   if (e.target.dataset && e.target.dataset.stayq != null) { const s = S.trip.stays[+e.target.dataset.stayq]; if (s && e.target.value.trim() !== (s.address || '')) { s.address = e.target.value.trim(); s.lat = null; s.lng = null; save(); } return; }
   const el = e.target;

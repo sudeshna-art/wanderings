@@ -5,7 +5,7 @@
 import { EDITION } from '../../../edition.config.js';
 import { S, save, today, cityOf, cityIds, placeById } from '../state.js';
 import { esc, ic, toast, $, fmtDay } from '../dom.js';
-import { everyone, hereOn, isGroup, newPerson, whoOf, whoText, planDays, newStay, syncLegs, localISO } from '../../models/schema.js';
+import { everyone, hereOn, isGroup, newPerson, pickTimes, whoOf, whoText, planDays, newStay, syncLegs, localISO } from '../../models/schema.js';
 import { shareService } from '../../services/share-service.js';
 
 const city = () => cityOf(cityIds()[0]);
@@ -93,7 +93,7 @@ async function unpack(str) {
    Never the journal, photos, favorites, food notes, emergency contact or my drivers. */
 function payload() {
   const me = everyone(S.trip)[0], st = S.trip.stays.find(s => s.start) || {};
-  const people = [{ id: me.id, name: S.trip.traveler_name || 'Organizer', arrive: me.arrive, leave: me.leave, hood: st.neighborhood_id || '', address: st.address || '' }].concat(S.trip.people);
+  const people = [{ id: me.id, name: S.trip.traveler_name || 'Organizer', arrive: me.arrive, leave: me.leave, hood: st.neighborhood_id || '', address: st.address || '', ...pickTimes(me) }].concat(S.trip.people);
   const bookings = S.trip.bookings.filter(b => !['flight', 'stay'].includes(b.kind)).map(b => ({ id: b.id, kind: b.kind, title: b.title, date: b.date, time: b.time, end_date: b.end_date, end_time: b.end_time, from: b.from, to: b.to, where: b.where, contact: b.contact || '', cancel_by: b.cancel_by || '', city_id: b.city_id, who: b.who }));
   return { v: 1, ed: EDITION.id, g: (S.trip.group && S.trip.group.id) || ('g' + Date.now().toString(36)), by: S.trip.traveler_name || 'A friend', at: new Date().toISOString(), people, plan: S.trip.plan, bookings };
 }
@@ -140,7 +140,8 @@ export function applyJoin(personId) {
   const me = d.people.find(p => p.id === personId); if (!me) return false;
   S.trip.me_id = me.id;
   if (!S.trip.traveler_name) S.trip.traveler_name = me.name;
-  S.trip.people = d.people.filter(p => p.id !== me.id).map(p => ({ id: p.id, name: p.name, arrive: p.arrive || '', leave: p.leave || '', hood: p.hood || '', address: p.address || '' }));
+  S.trip.people = d.people.filter(p => p.id !== me.id).map(p => ({ id: p.id, name: p.name, arrive: p.arrive || '', leave: p.leave || '', hood: p.hood || '', address: p.address || '', ...pickTimes(p) }));
+  S.trip.my_times = pickTimes(me);
   /* her own stay: keep one she already set; otherwise use her dates from the plan */
   const hasStay = S.trip.stays.some(s => s.start);
   if (!hasStay && me.arrive) {

@@ -276,8 +276,10 @@ export function foodFlags(place, trip) {
 /* ---------- traveling together (Oct 12 2026) ---------- */
 /* Everyone on the trip, this traveler first: [{ id, name, arrive, leave, hood, me }]. Her own dates come from her stays. */
 export function everyone(trip) {
-  const r = tripRange(trip), st = sortedStays(trip)[0];
-  const me = { id: trip.me_id, name: trip.traveler_name || 'Me', arrive: r.start, leave: r.end, hood: st ? st.neighborhood_id : '', me: true };
+  const r = tripRange(trip), stays = sortedStays(trip), st = stays[0];
+  /* Dated stays win over trip dates, the same as what the group is sent (models/sync.js). */
+  const dated = stays.filter(s => validDay(s.start)), first = dated[0], last = dated[dated.length - 1];
+  const me = Object.assign({ id: trip.me_id, name: trip.traveler_name || 'Me', arrive: first ? first.start : r.start, leave: last ? okDay(last.end) || r.end : r.end, hood: st ? st.neighborhood_id : '', me: true }, trip.my_times || {});
   return [me].concat((trip.people || []).map(p => Object.assign({}, p, { name: p.name || 'Someone' })));
 }
 export const isGroup = trip => (trip.people || []).length > 0;
@@ -294,6 +296,16 @@ export function planDays(trip) {
   });
   return [...set].sort();
 }
+/* Arrival and departure times (Dec 2026), "HH:MM". This traveler's sit in trip.my_times, others' on the person.
+   A time that was never set has no key at all; a cleared one is ''. Sharing relies on that difference. */
+export const TIME_KEYS = ['arrive_time', 'leave_time'];
+export const pickTimes = from => TIME_KEYS.reduce((o, k) => (from && from[k] !== undefined ? Object.assign(o, { [k]: from[k] }) : o), {});
+export function setTime(trip, personId, key, value) {
+  if (!TIME_KEYS.includes(key)) return;
+  if (personId === trip.me_id) trip.my_times = Object.assign({}, trip.my_times, { [key]: value });
+  else { const p = (trip.people || []).find(x => x.id === personId); if (p) p[key] = value; }
+}
+export const clockText = hm => { const m = /^(\d\d):(\d\d)/.exec(hm || ''); return m ? `${(+m[1] % 12) || 12}:${m[2]} ${+m[1] < 12 ? 'AM' : 'PM'}` : ''; };
 /* Plan items are for everyone unless "who" lists people. */
 export const whoOf = item => (item && item.who && item.who.length) ? item.who : null;
 export function whoText(trip, who) {
