@@ -269,7 +269,7 @@ export function placeCard(p) {
     <span class="pcard-top"><b>${esc(p.name)}</b>${chev()}</span>
     <span class="pmeta">${price ? `<span>${price}</span>` : ''}${statusBadge(p, booked)}${st === 'went' ? '<span class="badge gray">Went ✓</span>' : st === 'want' ? `<span class="badge gray">${planOf(S.trip, p.id) && planOf(S.trip, p.id).date ? 'On ' + esc(shortDay(planOf(S.trip, p.id).date)) : 'Saved'}</span>` : ''}${whoSaved(S.trip, p.id).length ? `<span class="badge gray">★ ${esc(whoSaved(S.trip, p.id).join(', '))}</span>` : ''}${cl ? `<span class="closed-day" style="margin:0">${esc(cl)}</span>` : ''}${flagBadges(groupFlags(p))}</span>
     ${tip ? `<span class="tipbox">${esc(tip)}</span>` : ''}</button>
-    ${cardLink(p, booked)}${affiliateLink(p)}</div>`;
+    <div class="pcard-row">${cardLink(p, booked)}${st === 'want' ? `<button class="pcard-go" data-act="addsheet" data-id="${p.id}">${planOf(S.trip, p.id) && planOf(S.trip, p.id).date ? 'Change day' : 'Add to a day'}</button>` : ''}</div>${affiliateLink(p)}</div>`;
 }
 export const placeCards = list => `<div class="pcards">${list.map(placeCard).join('')}</div>`;
 

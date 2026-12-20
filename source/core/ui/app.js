@@ -145,7 +145,7 @@ const A = {
     if (!r.ok) toast('Audio isn’t available on this phone right now');
     else if (r.fellBack) toast(`No ${l.label} voice on this phone, so this story plays in English.`);
   },
-  want: el => { const id = el.dataset.id; setStatus(S.trip, id, statusOf(S.trip, id) === 'want' ? null : 'want'); save(); const now = statusOf(S.trip, id) === 'want', pick = now && !planOf(S.trip, id) && tripDays(S.trip).length > 0;   /* Dec 2026: every style, not only Planner, is asked which day */
+  want: el => { const id = el.dataset.id; setStatus(S.trip, id, statusOf(S.trip, id) === 'want' ? null : 'want'); save(); const now = statusOf(S.trip, id) === 'want', pick = now && !planOf(S.trip, id);   /* Dec 2026: every style, not only Planner, is asked which day */
     if (!$('#sheet').hidden) { if (pick) { rerenderBehindSheet(); openAddSheet(id); return; } openSpot(id); rerenderBehindSheet(); return; } rerender(); if (pick) openAddSheet(id); },
   went: el => openNoteForm(el.dataset.id),
   savevisit: el => { const id = el.dataset.id; recordVisit(id, ($('#nf-' + id) || {}).value ? $('#nf-' + id).value.trim() : '', +(($('#ns-' + id) || {}).value || 0)); rerender(); },
@@ -180,6 +180,12 @@ const A = {
   pickday: el => setSheetDay(el.dataset.v),
   sheetadd: el => { const d = sheetDay(); if (!d) { toast('Pick a day'); return; } addToDay(S.trip, el.dataset.id, d, ($('#sheetTime') || {}).value || '', sheetWhoSel()); { const it = S.trip.plan.find(x => x.item_id === el.dataset.id), pv = $('#sheetPriv'); if (it && pv) it.private = pv.checked || undefined; } P().pday = d; save(); closeSheet(); toast('Added to your plan'); rerender(); },
   sheetclose: () => { closeSheet(); },
+  sheetdates: el => {
+    const a = ($('#sheetDs') || {}).value, b = ($('#sheetDe') || {}).value;
+    if (!validDay(a) || !validDay(b)) { toast('Type both dates with the full year, like 2026'); return; }
+    if (b < a) { toast('The end date comes before the start'); return; }
+    S.trip.dates = { start: a, end: b }; save(); rerender(); openAddSheet(el.dataset.id);
+  },
   sheetstays: () => { closeSheet(); go('essentials', { focus: '#tripBlock' }); },
   addstop: el => openAddStop(el.dataset.day),
   addstopsave: el => { addToDay(S.trip, $('#asWhat').value, el.dataset.day, $('#asTime').value || ''); save(); toast('Added'); rerender(); },

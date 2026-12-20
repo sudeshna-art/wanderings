@@ -222,7 +222,11 @@ export function openAddSheet(id) {
   sheetWho = (cur && cur.who) || null;
   const sh = $('#sheet');
   const head = `<div class="grab"></div><div style="display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center">${ill(info.kind, 56)}<div><div class="eyebrow" style="font-size:10px">On your list · ${esc(cityName(info.city_id || S.C.edition.city_ids[0]))}</div><div style="font-size:20px;font-weight:700;letter-spacing:-.015em;line-height:1.2">Add ${esc(info.name)} to a day?</div></div></div>`;
-  if (!days.length) {
+  if (!days.length && !all.length) {   /* no trip dates yet (Dec 2026): ask right here instead of sending her to the stays form */
+    sh.innerHTML = head + `<p class="small">When is your trip? Then you can put things on days. No place to stay needed yet.</p>
+      <div class="fields"><label class="f">Trip starts<input type="date" id="sheetDs"></label><label class="f">Trip ends<input type="date" id="sheetDe"></label></div>
+      <div style="display:flex;gap:8px"><button class="btn" data-act="sheetdates" data-id="${id}" style="flex:1">Save dates</button><button class="btn line" data-act="sheetclose" style="flex:1">Later</button></div>`;
+  } else if (!days.length) {
     sh.innerHTML = head + `<p class="small">${all.length ? `None of your days are in ${esc(cityName(info.city_id))} yet. Check your stays.` : 'Add your stays with dates first, then you can place things on days.'}</p><div style="display:flex;gap:8px"><button class="btn" data-act="sheetstays" style="flex:1">Edit my stays</button><button class="btn line" data-act="sheetclose" style="flex:1">Later</button></div>`;
   } else {
     sh.innerHTML = head + `<div class="daypick" role="group" aria-label="Choose a day">${days.map(d => { const shut = closedOn(p, d); return `<button data-act="pickday" data-v="${d}" aria-pressed="${d === sheetSel}" ${shut ? 'class="shut"' : ''}><span>${esc(shortDay(d))}</span><b>${shut ? 'Closed' : `Day ${all.indexOf(d) + 1}${near && near.day === d ? ' · nearby' : ''}`}</b></button>`; }).join('')}</div>
