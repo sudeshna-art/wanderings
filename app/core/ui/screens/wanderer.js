@@ -1,19 +1,19 @@
 /* Near me (True Wanderer): live map with "You are here" and nearby curated spots. Location is asked for only here.
    Oct 11 2026: open to every travel style as "Near me", with "Meet back here" for friends who split up. */
-import { EDITION } from '../../../edition.config.js?v=202612191456';
-import { S, P, save, curCityId, cityOf, cityName, placeById, addMount, addCleanup, isWanderer, homePoint, stayHere } from '../state.js?v=202612191456';
-import { clean } from '../theme.js?v=202612191456';
-import { statusBadge, cardPrice, chev, groupFlags, flagBadges } from '../components.js?v=202612191456';
-import { closedText } from '../../models/schema.js?v=202612191456';
-import { esc, ic, ill, KIND_NAME, metres, $, toast } from '../dom.js?v=202612191456';
-import { masthead, illustrationFor, statusLine, ticketButtons, searchButtons, pricePlaceholder, closedLine, tipsOf } from '../components.js?v=202612191456';
-import { statusOf, isBooked, walkMinutes, km, priceText, priceShort } from '../../models/schema.js?v=202612191456';
-import { mapService } from '../../services/map-service.js?v=202612191456';
-import { locationService } from '../../services/location-service.js?v=202612191456';
-import { placesService } from '../../services/places-service.js?v=202612191456';
-import { fareService } from '../../services/fare-service.js?v=202612191456';
-import { currencyService } from '../../services/currency-service.js?v=202612191456';
-import { showStatus } from './offline.js?v=202612191456';
+import { EDITION } from '../../../edition.config.js?v=202612191917';
+import { S, P, save, curCityId, cityOf, cityName, placeById, addMount, addCleanup, isWanderer, homePoint, stayHere } from '../state.js?v=202612191917';
+import { clean } from '../theme.js?v=202612191917';
+import { statusBadge, cardPrice, chev, groupFlags, flagBadges } from '../components.js?v=202612191917';
+import { closedText } from '../../models/schema.js?v=202612191917';
+import { esc, ic, ill, KIND_NAME, metres, $, toast, shortDay } from '../dom.js?v=202612191917';
+import { masthead, illustrationFor, statusLine, ticketButtons, searchButtons, pricePlaceholder, closedLine, tipsOf } from '../components.js?v=202612191917';
+import { statusOf, isBooked, walkMinutes, km, priceText, priceShort, planOf } from '../../models/schema.js?v=202612191917';
+import { mapService } from '../../services/map-service.js?v=202612191917';
+import { locationService } from '../../services/location-service.js?v=202612191917';
+import { placesService } from '../../services/places-service.js?v=202612191917';
+import { fareService } from '../../services/fare-service.js?v=202612191917';
+import { currencyService } from '../../services/currency-service.js?v=202612191917';
+import { showStatus } from './offline.js?v=202612191917';
 
 const RADIUS = 3000;           // metres counted as "near you"
 const W = { map: null, stop: null, pos: null, list: [], mode: 'locating', fallbackMap: false, centered: false };
@@ -181,7 +181,7 @@ async function openSpotClean(p) {
       ${p.lead_time ? `<div class="tipbox">${esc(p.lead_time)}</div>` : ''}${know.slice(0, 4).map(t => `<div class="tipbox">${esc(t)}</div>`).join('')}
       ${p.search_q ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${searchButtons(p.search_q)}</div>` : ''}</div>` : ''}
     <div class="sh-sec" style="gap:0">
-      <button class="sh-row" data-act="addsheet" data-id="${id}">${ic('plan')}<span>Add to a day</span>${chev()}</button>
+      <button class="sh-row" data-act="addsheet" data-id="${id}">${ic('plan')}<span>${planOf(S.trip, id) && planOf(S.trip, id).date ? 'On ' + esc(shortDay(planOf(S.trip, id).date)) + ' (change day)' : 'Add to a day'}</span>${chev()}</button>
       ${p.booking_status !== 'none' ? `<button class="sh-row" data-act="spotbooked" data-id="${id}">${ic('ticket')}<span>${booked ? 'Booked ✓ (tap to undo)' : 'I booked this'}</span>${chev()}</button>` : ''}
       ${p.location ? `<button class="sh-row" data-act="meetform" data-box="spotMeet" data-id="${id}">${ic('pin')}<span>Meet back here</span>${chev()}</button><div id="spotMeet" hidden></div>` : ''}
     </div>

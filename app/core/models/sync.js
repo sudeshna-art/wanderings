@@ -7,7 +7,7 @@
    private plan items and private bookings. The journal can follow its owner to other devices with a
    personal code (models/mine.js). */
 
-import { pickTimes } from './schema.js?v=202612191456';
+import { pickTimes } from './schema.js?v=202612191917';
 
 const clone = x => JSON.parse(JSON.stringify(x));
 const hash = x => JSON.stringify(x);

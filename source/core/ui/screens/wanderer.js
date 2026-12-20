@@ -5,9 +5,9 @@ import { S, P, save, curCityId, cityOf, cityName, placeById, addMount, addCleanu
 import { clean } from '../theme.js';
 import { statusBadge, cardPrice, chev, groupFlags, flagBadges } from '../components.js';
 import { closedText } from '../../models/schema.js';
-import { esc, ic, ill, KIND_NAME, metres, $, toast } from '../dom.js';
+import { esc, ic, ill, KIND_NAME, metres, $, toast, shortDay } from '../dom.js';
 import { masthead, illustrationFor, statusLine, ticketButtons, searchButtons, pricePlaceholder, closedLine, tipsOf } from '../components.js';
-import { statusOf, isBooked, walkMinutes, km, priceText, priceShort } from '../../models/schema.js';
+import { statusOf, isBooked, walkMinutes, km, priceText, priceShort, planOf } from '../../models/schema.js';
 import { mapService } from '../../services/map-service.js';
 import { locationService } from '../../services/location-service.js';
 import { placesService } from '../../services/places-service.js';
@@ -181,7 +181,7 @@ async function openSpotClean(p) {
       ${p.lead_time ? `<div class="tipbox">${esc(p.lead_time)}</div>` : ''}${know.slice(0, 4).map(t => `<div class="tipbox">${esc(t)}</div>`).join('')}
       ${p.search_q ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${searchButtons(p.search_q)}</div>` : ''}</div>` : ''}
     <div class="sh-sec" style="gap:0">
-      <button class="sh-row" data-act="addsheet" data-id="${id}">${ic('plan')}<span>Add to a day</span>${chev()}</button>
+      <button class="sh-row" data-act="addsheet" data-id="${id}">${ic('plan')}<span>${planOf(S.trip, id) && planOf(S.trip, id).date ? 'On ' + esc(shortDay(planOf(S.trip, id).date)) + ' (change day)' : 'Add to a day'}</span>${chev()}</button>
       ${p.booking_status !== 'none' ? `<button class="sh-row" data-act="spotbooked" data-id="${id}">${ic('ticket')}<span>${booked ? 'Booked ✓ (tap to undo)' : 'I booked this'}</span>${chev()}</button>` : ''}
       ${p.location ? `<button class="sh-row" data-act="meetform" data-box="spotMeet" data-id="${id}">${ic('pin')}<span>Meet back here</span>${chev()}</button><div id="spotMeet" hidden></div>` : ''}
     </div>

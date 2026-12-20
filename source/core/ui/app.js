@@ -145,7 +145,8 @@ const A = {
     if (!r.ok) toast('Audio isn’t available on this phone right now');
     else if (r.fellBack) toast(`No ${l.label} voice on this phone, so this story plays in English.`);
   },
-  want: el => { const id = el.dataset.id; setStatus(S.trip, id, statusOf(S.trip, id) === 'want' ? null : 'want'); save(); const now = statusOf(S.trip, id) === 'want'; if (!$('#sheet').hidden) { openSpot(id); rerenderBehindSheet(); return; } rerender(); if (isPlanner() && now && !planOf(S.trip, id)) openAddSheet(id); },
+  want: el => { const id = el.dataset.id; setStatus(S.trip, id, statusOf(S.trip, id) === 'want' ? null : 'want'); save(); const now = statusOf(S.trip, id) === 'want', pick = now && !planOf(S.trip, id) && tripDays(S.trip).length > 0;   /* Dec 2026: every style, not only Planner, is asked which day */
+    if (!$('#sheet').hidden) { if (pick) { rerenderBehindSheet(); openAddSheet(id); return; } openSpot(id); rerenderBehindSheet(); return; } rerender(); if (pick) openAddSheet(id); },
   went: el => openNoteForm(el.dataset.id),
   savevisit: el => { const id = el.dataset.id; recordVisit(id, ($('#nf-' + id) || {}).value ? $('#nf-' + id).value.trim() : '', +(($('#ns-' + id) || {}).value || 0)); rerender(); },
   cancelvisit: el => { const b = document.querySelector(`[data-noteform="${el.dataset.id}"]`); if (b) { b.hidden = true; b.innerHTML = ''; } },
