@@ -1,6 +1,6 @@
 /* Leaflet map provider (bundled library, OpenStreetMap-based tiles for the beta).
    Implements the map-service interface. A later google-map.js implements the same functions. */
-import { CONFIG } from '../../config/default-config.js?v=202612191456';
+import { CONFIG } from '../../config/default-config.js?v=202612191917';
 
 const L = () => window.L;
 
