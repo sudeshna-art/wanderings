@@ -399,3 +399,5 @@ html[data-look="clean"] .ev-item{display:grid;grid-template-columns:72px minmax(
 html[data-look="clean"] .ev-time{font-size:var(--fs-foot);color:var(--muted);padding-top:2px}
 html[data-look="clean"] .ev-body{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 html[data-look="clean"] .ev-body .text-btn{min-height:36px}
+html[data-look="clean"] .ev-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0;flex:none}
+html[data-look="clean"] .ev-cal th[scope="row"] .ev-dot{margin-right:4px}

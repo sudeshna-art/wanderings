@@ -1,18 +1,18 @@
 /* Essentials: emergency card, you and your trip, bookings, getting between places, currency, getting around,
    taxis, audio, know-how, emergencies. */
-import { mineBlock } from './mine.js?v=202612191936';
-import { EDITION } from '../../../edition.config.js?v=202612191936';
-import { S, P, save, curCityId, cityOf, cityName, cityIds, spot, spotOptions, homePoint, addMount, noPhrases, phrasesOff, hasMapPacks } from '../state.js?v=202612191936';
-import { esc, ic, fmtNum, parseNum, fmtISO, $, modeIcon } from '../dom.js?v=202612191936';
-import { masthead, cityBar, styleChoice, staysEditor, arrivalFields, homeCurrencySelect } from '../components.js?v=202612191936';
-import { currencyService } from '../../services/currency-service.js?v=202612191936';
-import { fareService } from '../../services/fare-service.js?v=202612191936';
-import { speechService } from '../../services/speech-service.js?v=202612191936';
-import { languageSelect } from './phrases.js?v=202612191936';
-import { offlineMapsBlock, fillOfflineMaps } from './offline.js?v=202612191936';
-import { bookingsBlock } from './bookings.js?v=202612191936';
-import { clean } from '../theme.js?v=202612191936';
-import { groupBlock, ridesBlock } from './group.js?v=202612191936';
+import { mineBlock } from './mine.js?v=202612192002';
+import { EDITION } from '../../../edition.config.js?v=202612192002';
+import { S, P, save, curCityId, cityOf, cityName, cityIds, spot, spotOptions, homePoint, addMount, noPhrases, phrasesOff, hasMapPacks } from '../state.js?v=202612192002';
+import { esc, ic, fmtNum, parseNum, fmtISO, $, modeIcon } from '../dom.js?v=202612192002';
+import { masthead, cityBar, styleChoice, staysEditor, arrivalFields, homeCurrencySelect } from '../components.js?v=202612192002';
+import { currencyService } from '../../services/currency-service.js?v=202612192002';
+import { fareService } from '../../services/fare-service.js?v=202612192002';
+import { speechService } from '../../services/speech-service.js?v=202612192002';
+import { languageSelect } from './phrases.js?v=202612192002';
+import { offlineMapsBlock, fillOfflineMaps } from './offline.js?v=202612192002';
+import { bookingsBlock } from './bookings.js?v=202612192002';
+import { clean } from '../theme.js?v=202612192002';
+import { groupBlock, ridesBlock } from './group.js?v=202612192002';
 
 export const E = { rate: null };
 
