@@ -1,9 +1,9 @@
 /* Shared pieces of UI used by several screens. */
-import { EDITION } from '../../edition.config.js?v=202612191917';
-import { S, P, cityOf, cityName, curCityId, autoCityId, cityIds, placeById, isPlanner, today } from './state.js?v=202612191917';
-import { esc, ic, ill, KIND_NAME, fmtDay, shortDay } from './dom.js?v=202612191917';
-import { whoSaved, statusOf, isBooked, planOf, BOOKING_LABEL, URGENCY_LABEL, priceText, priceShort, closedText, bookingKindLabel, goodForKids, hasKids, easyWalk, foodFlags, WALK_WARN, kidAges } from '../models/schema.js?v=202612191917';
-import { linkService } from '../services/link-service.js?v=202612191917';
+import { EDITION } from '../../edition.config.js?v=202612191936';
+import { S, P, cityOf, cityName, curCityId, autoCityId, cityIds, placeById, isPlanner, today } from './state.js?v=202612191936';
+import { esc, ic, ill, KIND_NAME, fmtDay, shortDay } from './dom.js?v=202612191936';
+import { whoSaved, statusOf, isBooked, planOf, BOOKING_LABEL, URGENCY_LABEL, priceText, priceShort, closedText, bookingKindLabel, goodForKids, hasKids, easyWalk, foodFlags, WALK_WARN, kidAges } from '../models/schema.js?v=202612191936';
+import { linkService } from '../services/link-service.js?v=202612191936';
 
 export const art = file => (S.art && S.art[file]) || '';
 /* A city's own illustrated map (original line art drawn to a known area), for the offline sketch map. */
@@ -269,7 +269,7 @@ export function placeCard(p) {
     <span class="pcard-top"><b>${esc(p.name)}</b>${chev()}</span>
     <span class="pmeta">${price ? `<span>${price}</span>` : ''}${statusBadge(p, booked)}${st === 'went' ? '<span class="badge gray">Went ✓</span>' : st === 'want' ? `<span class="badge gray">${planOf(S.trip, p.id) && planOf(S.trip, p.id).date ? 'On ' + esc(shortDay(planOf(S.trip, p.id).date)) : 'Saved'}</span>` : ''}${whoSaved(S.trip, p.id).length ? `<span class="badge gray">★ ${esc(whoSaved(S.trip, p.id).join(', '))}</span>` : ''}${cl ? `<span class="closed-day" style="margin:0">${esc(cl)}</span>` : ''}${flagBadges(groupFlags(p))}</span>
     ${tip ? `<span class="tipbox">${esc(tip)}</span>` : ''}</button>
-    ${cardLink(p, booked)}${affiliateLink(p)}</div>`;
+    <div class="pcard-row">${cardLink(p, booked)}${st === 'want' ? `<button class="pcard-go" data-act="addsheet" data-id="${p.id}">${planOf(S.trip, p.id) && planOf(S.trip, p.id).date ? 'Change day' : 'Add to a day'}</button>` : ''}</div>${affiliateLink(p)}</div>`;
 }
 export const placeCards = list => `<div class="pcards">${list.map(placeCard).join('')}</div>`;
 

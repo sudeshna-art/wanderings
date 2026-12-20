@@ -1,9 +1,9 @@
 /* Everyone view on the Plan tab (Dec 2026, every destination): a calendar of who is in town, arrival and
    departure times, and who is joining each activity. Uses the people and "who" already in the trip. */
-import { S, itemInfo } from '../state.js?v=202612191917';
-import { esc, ic, fmtDay, plural } from '../dom.js?v=202612191917';
-import { everyone, hereOn, itemsOn, bookingsOn, whoOf, clockText, setTime, validDay } from '../../models/schema.js?v=202612191917';
-import { whoChips, toggleWho } from './together.js?v=202612191917';
+import { S, itemInfo } from '../state.js?v=202612191936';
+import { esc, ic, fmtDay, plural } from '../dom.js?v=202612191936';
+import { everyone, hereOn, itemsOn, bookingsOn, whoOf, clockText, setTime, validDay } from '../../models/schema.js?v=202612191936';
+import { whoChips, toggleWho } from './together.js?v=202612191936';
 
 let editing = null;      // the activity whose "who's going" chips are open
 let timesOpen = false;   // kept so a live update doesn't close the times list

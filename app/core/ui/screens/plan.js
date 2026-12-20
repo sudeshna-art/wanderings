@@ -1,21 +1,21 @@
 /* Planner mode: day strip across the whole trip, timeline or live map per day, add-to-a-day sheet.
    Oct 11 2026: bookings show on their day, closed days are flagged, and trip checks list clashes. */
-import { placeName } from '../state.js?v=202612191917';
-import { S, P, save, cityName, cityOf, placesIn, itemInfo, homePoint, stayHere, today, addMount, addCleanup, placeById, isPlanner } from '../state.js?v=202612191917';
-import { esc, ic, ill, fmtDay, shortDay, plural, modeIcon, toast, $, $$, KIND_NAME } from '../dom.js?v=202612191917';
-import { illustrationFor, masthead, bookingLine } from '../components.js?v=202612191917';
-import { planDays as tripDays, itemsOn, stayOn, planOf, addToDay, statusOf, isBooked, walkMinutes, km, closedOn, closedText, bookingsOn } from '../../models/schema.js?v=202612191917';
-import { tripChecks } from '../../models/checks.js?v=202612191917';
-import { clean, wide } from '../theme.js?v=202612191917';
-import { checkText } from '../components.js?v=202612191917';
-import { openSpot } from './wanderer.js?v=202612191917';
-import { mapService } from '../../services/map-service.js?v=202612191917';
-import { fareService } from '../../services/fare-service.js?v=202612191917';
-import { currencyService } from '../../services/currency-service.js?v=202612191917';
-import { showStatus } from './offline.js?v=202612191917';
-import { whoChips, whoLine, dayPeople, shareButton, groupNote, toggleWho } from './together.js?v=202612191917';
-import { isGroup, whoSaved } from '../../models/schema.js?v=202612191917';
-import { everyoneView } from './everyone.js?v=202612191917';
+import { placeName } from '../state.js?v=202612191936';
+import { S, P, save, cityName, cityOf, placesIn, itemInfo, homePoint, stayHere, today, addMount, addCleanup, placeById, isPlanner } from '../state.js?v=202612191936';
+import { esc, ic, ill, fmtDay, shortDay, plural, modeIcon, toast, $, $$, KIND_NAME } from '../dom.js?v=202612191936';
+import { illustrationFor, masthead, bookingLine } from '../components.js?v=202612191936';
+import { planDays as tripDays, itemsOn, stayOn, planOf, addToDay, statusOf, isBooked, walkMinutes, km, closedOn, closedText, bookingsOn } from '../../models/schema.js?v=202612191936';
+import { tripChecks } from '../../models/checks.js?v=202612191936';
+import { clean, wide } from '../theme.js?v=202612191936';
+import { checkText } from '../components.js?v=202612191936';
+import { openSpot } from './wanderer.js?v=202612191936';
+import { mapService } from '../../services/map-service.js?v=202612191936';
+import { fareService } from '../../services/fare-service.js?v=202612191936';
+import { currencyService } from '../../services/currency-service.js?v=202612191936';
+import { showStatus } from './offline.js?v=202612191936';
+import { whoChips, whoLine, dayPeople, shareButton, groupNote, toggleWho } from './together.js?v=202612191936';
+import { isGroup, whoSaved } from '../../models/schema.js?v=202612191936';
+import { everyoneView } from './everyone.js?v=202612191936';
 
 const dayCity = d => { const s = stayOn(S.trip, d); return s ? s.city_id : ''; };
 
@@ -222,7 +222,11 @@ export function openAddSheet(id) {
   sheetWho = (cur && cur.who) || null;
   const sh = $('#sheet');
   const head = `<div class="grab"></div><div style="display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center">${ill(info.kind, 56)}<div><div class="eyebrow" style="font-size:10px">On your list · ${esc(cityName(info.city_id || S.C.edition.city_ids[0]))}</div><div style="font-size:20px;font-weight:700;letter-spacing:-.015em;line-height:1.2">Add ${esc(info.name)} to a day?</div></div></div>`;
-  if (!days.length) {
+  if (!days.length && !all.length) {   /* no trip dates yet (Dec 2026): ask right here instead of sending her to the stays form */
+    sh.innerHTML = head + `<p class="small">When is your trip? Then you can put things on days. No place to stay needed yet.</p>
+      <div class="fields"><label class="f">Trip starts<input type="date" id="sheetDs"></label><label class="f">Trip ends<input type="date" id="sheetDe"></label></div>
+      <div style="display:flex;gap:8px"><button class="btn" data-act="sheetdates" data-id="${id}" style="flex:1">Save dates</button><button class="btn line" data-act="sheetclose" style="flex:1">Later</button></div>`;
+  } else if (!days.length) {
     sh.innerHTML = head + `<p class="small">${all.length ? `None of your days are in ${esc(cityName(info.city_id))} yet. Check your stays.` : 'Add your stays with dates first, then you can place things on days.'}</p><div style="display:flex;gap:8px"><button class="btn" data-act="sheetstays" style="flex:1">Edit my stays</button><button class="btn line" data-act="sheetclose" style="flex:1">Later</button></div>`;
   } else {
     sh.innerHTML = head + `<div class="daypick" role="group" aria-label="Choose a day">${days.map(d => { const shut = closedOn(p, d); return `<button data-act="pickday" data-v="${d}" aria-pressed="${d === sheetSel}" ${shut ? 'class="shut"' : ''}><span>${esc(shortDay(d))}</span><b>${shut ? 'Closed' : `Day ${all.indexOf(d) + 1}${near && near.day === d ? ' · nearby' : ''}`}</b></button>`; }).join('')}</div>
