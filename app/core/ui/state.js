@@ -1,6 +1,6 @@
 /* Shared UI state: the loaded trip and edition content, plus lookups. Talks to the outside only through services. */
-import { tripService } from '../services/trip-service.js?v=202612191936';
-import { currentCityId, stayForCity, sortedStays, localISO } from '../models/schema.js?v=202612191936';
+import { tripService } from '../services/trip-service.js?v=202612192002';
+import { currentCityId, stayForCity, sortedStays, localISO } from '../models/schema.js?v=202612192002';
 
 export const S = { trip: null, C: null, mounts: [], cleanups: [] };
 

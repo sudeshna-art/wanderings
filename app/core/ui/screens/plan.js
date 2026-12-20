@@ -1,21 +1,21 @@
 /* Planner mode: day strip across the whole trip, timeline or live map per day, add-to-a-day sheet.
    Oct 11 2026: bookings show on their day, closed days are flagged, and trip checks list clashes. */
-import { placeName } from '../state.js?v=202612191936';
-import { S, P, save, cityName, cityOf, placesIn, itemInfo, homePoint, stayHere, today, addMount, addCleanup, placeById, isPlanner } from '../state.js?v=202612191936';
-import { esc, ic, ill, fmtDay, shortDay, plural, modeIcon, toast, $, $$, KIND_NAME } from '../dom.js?v=202612191936';
-import { illustrationFor, masthead, bookingLine } from '../components.js?v=202612191936';
-import { planDays as tripDays, itemsOn, stayOn, planOf, addToDay, statusOf, isBooked, walkMinutes, km, closedOn, closedText, bookingsOn } from '../../models/schema.js?v=202612191936';
-import { tripChecks } from '../../models/checks.js?v=202612191936';
-import { clean, wide } from '../theme.js?v=202612191936';
-import { checkText } from '../components.js?v=202612191936';
-import { openSpot } from './wanderer.js?v=202612191936';
-import { mapService } from '../../services/map-service.js?v=202612191936';
-import { fareService } from '../../services/fare-service.js?v=202612191936';
-import { currencyService } from '../../services/currency-service.js?v=202612191936';
-import { showStatus } from './offline.js?v=202612191936';
-import { whoChips, whoLine, dayPeople, shareButton, groupNote, toggleWho } from './together.js?v=202612191936';
-import { isGroup, whoSaved } from '../../models/schema.js?v=202612191936';
-import { everyoneView } from './everyone.js?v=202612191936';
+import { placeName } from '../state.js?v=202612192002';
+import { S, P, save, cityName, cityOf, placesIn, itemInfo, homePoint, stayHere, today, addMount, addCleanup, placeById, isPlanner } from '../state.js?v=202612192002';
+import { esc, ic, ill, fmtDay, shortDay, plural, modeIcon, toast, $, $$, KIND_NAME } from '../dom.js?v=202612192002';
+import { illustrationFor, masthead, bookingLine } from '../components.js?v=202612192002';
+import { planDays as tripDays, itemsOn, stayOn, planOf, addToDay, statusOf, isBooked, walkMinutes, km, closedOn, closedText, bookingsOn } from '../../models/schema.js?v=202612192002';
+import { tripChecks } from '../../models/checks.js?v=202612192002';
+import { clean, wide } from '../theme.js?v=202612192002';
+import { checkText } from '../components.js?v=202612192002';
+import { openSpot } from './wanderer.js?v=202612192002';
+import { mapService } from '../../services/map-service.js?v=202612192002';
+import { fareService } from '../../services/fare-service.js?v=202612192002';
+import { currencyService } from '../../services/currency-service.js?v=202612192002';
+import { showStatus } from './offline.js?v=202612192002';
+import { whoChips, whoLine, dayPeople, shareButton, groupNote, toggleWho } from './together.js?v=202612192002';
+import { isGroup, whoSaved } from '../../models/schema.js?v=202612192002';
+import { everyoneView } from './everyone.js?v=202612192002';
 
 const dayCity = d => { const s = stayOn(S.trip, d); return s ? s.city_id : ''; };
 
